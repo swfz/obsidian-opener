@@ -1,40 +1,47 @@
-import { ulid } from "jsr:@std/ulid";
+export const RETENTION_DAYS = 90;
 
-const EXPIRE_LOGS_DAYS = 90;
+// Same exclusions as swfz/kusa-image. Request bodies are not needed for redirects.
+export const EXCLUDED_HEADERS = new Set([
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'set-cookie',
+  'x-forwarded-for',
+  'x-real-ip',
+  'cf-connecting-ip',
+  'cf-connecting-ipv6',
+  'true-client-ip',
+]);
 
-const logObject = async (now: Date, req: Request) => {
-  const ts = Math.floor(now.getTime() / 1000);
+export interface LogRecord {
+  ts: number;
+  method: string;
+  url: string;
+  redirect: Request['redirect'];
+  bodyUsed: boolean;
+  headers: Record<string, string>;
+  status: number;
+}
 
-  return {
-    method: req.method,
-    url: req.url,
-    redirect: req.redirect,
-    bodyUsed: req.bodyUsed,
-    ...{ ts: ts },
-    headers: Object.fromEntries(req.headers.entries()),
-    ...(req.body ? { body: await req.text() } : {}),
-  };
+export const buildLogRecord = (request: Request, now: Date, status: number): LogRecord => ({
+  ts: Math.floor(now.getTime() / 1000),
+  method: request.method,
+  url: request.url,
+  redirect: request.redirect,
+  bodyUsed: request.bodyUsed,
+  headers: Object.fromEntries([...request.headers].filter(([name]) => !EXCLUDED_HEADERS.has(name.toLowerCase()))),
+  status,
+});
+
+export const writeLog = async (db: D1Database, record: LogRecord): Promise<void> => {
+  await db
+    .prepare('INSERT INTO logs (id, ts, value) VALUES (?, ?, ?)')
+    .bind(crypto.randomUUID(), record.ts, JSON.stringify(record))
+    .run();
 };
 
-const log = async (request: Request, additionalData) => {
-  const kv = await Deno.openKv();
-  const now = new Date();
-  const logRecord = { ...(await logObject(now, request)), ...additionalData };
-
-  return await kv.set(
-    [
-      "obsidian-opener",
-      "logs",
-      now.getFullYear(),
-      now.getMonth() + 1,
-      now.getDate(),
-      ulid(),
-    ],
-    logRecord,
-    {
-      expireIn: 1000 * 60 * 60 * 24 * EXPIRE_LOGS_DAYS,
-    },
-  );
+export const deleteExpiredLogs = async (db: D1Database, now: Date): Promise<number> => {
+  const cutoff = Math.floor(now.getTime() / 1000) - RETENTION_DAYS * 24 * 60 * 60;
+  const result = await db.prepare('DELETE FROM logs WHERE ts < ?').bind(cutoff).run();
+  return result.meta.changes;
 };
-
-export { log };

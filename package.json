@@ -1,0 +1,29 @@
+{
+  "name": "obsidian-opener",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --mode development",
+    "build": "cf build",
+    "cf:deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "test:e2e": "pnpm db:migrate:local && node --test test/http.e2e.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-beta.v.17",
+    "@cloudflare/vitest-plugin": "1.8.2",
+    "@types/node": "26.6.6",
+    "cf": "1.0.0-beta.32",
+    "oxlint": "1.93.0",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "packageManager": "pnpm@12.4.0"
+}
