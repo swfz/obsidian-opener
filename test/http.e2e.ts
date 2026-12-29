@@ -30,7 +30,8 @@ before(async () => {
     server.once('exit', (code) => fail(new Error(`Dev server exited (${code}):\n${output}`)));
     const read = (chunk: Buffer) => {
       output += chunk.toString();
-      const match = output.match(/http:\/\/127\.0\.0\.1:\d+\//);
+      const plainOutput = output.replaceAll(String.fromCharCode(27), '').replace(/\[[0-9;]*m/g, '');
+      const match = plainOutput.match(/http:\/\/127\.0\.0\.1:\d+\//);
       if (match) {
         baseURL = match[0];
         clearTimeout(timeout);
