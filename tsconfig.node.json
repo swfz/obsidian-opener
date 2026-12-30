@@ -14,5 +14,12 @@
     "skipLibCheck": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["cloudflare.config.ts", "vite.config.ts", "vitest.config.ts", "test/http.e2e.ts", ".cloudflare/types"]
+  "include": [
+    "scripts",
+    "cloudflare.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "test/http.e2e.ts",
+    ".cloudflare/types"
+  ]
 }

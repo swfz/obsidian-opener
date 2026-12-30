@@ -69,6 +69,12 @@ URLには `redirect` の値（vault名・ファイル名を含む）が記録さ
 - `kusa-image` と同じく、認証・Cookie・クライアントIP関連のヘッダーを除外します。本文は読み取り・保存しません。
 - `waitUntil` で保存し、D1障害時もリダイレクトを返します。保存失敗はWorkersのコンソールに記録します。
 - 毎日03:00 UTC（12:00 JST）のCronで90日より古いログを削除します。Deno KVのTTLと異なり、通常の削除タイミングは最大約1日遅れます。Cron失敗時は次の成功まで残ります。
-- 旧Deno KVのログを移動・削除する処理は含みません。既存のKVエクスポーターは新D1を読み取れないため、外部のログ集計は別途切り替える必要があります。
+- 旧Deno KVのログを移動・削除する処理は含みません。
+
+1ヶ月分のログをBigQuery用のJSON Lines(`id:STRING, ts:TIMESTAMP, value:JSON`)で書き出せます。[cloudflare-import-dataform](https://github.com/swfz/cloudflare-import-dataform) が定期的に実行してBigQueryに取り込みます。
+
+```sh
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... D1_DATABASE_ID=... pnpm export:logs 2027 1 > 2027-01.jsonl
+```
 
 Cloudflare公式の [D1ローカル開発](https://developers.cloudflare.com/d1/best-practices/local-development/) と [WorkersのVitest連携](https://developers.cloudflare.com/workers/testing/vitest-integration/) を参照。
