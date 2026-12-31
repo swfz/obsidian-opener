@@ -14,5 +14,12 @@
     "skipLibCheck": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["server.ts", "logger.ts", "test/**/*.test.ts", "test/apply-migrations.ts", ".cloudflare/types"]
+  "include": [
+    "server.ts",
+    "logger.ts",
+    "export.ts",
+    "test/**/*.test.ts",
+    "test/apply-migrations.ts",
+    ".cloudflare/types"
+  ]
 }

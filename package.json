@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "test:e2e": "pnpm db:migrate:local && node --test test/http.e2e.ts"
+    "test:e2e": "pnpm db:migrate:local && node --test test/http.e2e.ts",
+    "export:logs": "node scripts/export-logs.ts"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-beta.v.17",
